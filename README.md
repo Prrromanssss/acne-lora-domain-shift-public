@@ -1,8 +1,46 @@
-# Domain shift of an acne segmentation model across skin tone, and low-rank adaptation
+# Low-rank adaptation of an acne segmentation model under skin-tone domain shift
 
-An acne segmentation model (U-Net + ResNet-34) is tested on skin of different tone: how much the quality drops
-and what causes it — skin colour, camera or face scale. The model is then adapted with LoRA,
-with the singular components for the adapter initialisation computed by our own numerical methods.
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.15-EE4C2C?logo=pytorch&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+An acne segmentation model (U-Net + ResNet-34) misses lesions on dark skin. This project measures the drop, finds its cause
+(skin colour, camera or face scale) and removes it with LoRA, **without any annotation of dark skin**.
+The singular components for the PiSSA and SoMA initialisations are computed by our own numerical methods, without a library SVD.
+
+## Key results
+
+| | base model | with LoRA (rank 8) |
+|---|---|---|
+| recall, real dark skin | 0.51 | **0.73** |
+| recall, light skin | 0.68 | **0.76** |
+| recall, strong darkening (ΔL\* 30) | 0.08 | **0.75** |
+| trainable parameters | – | 2.8 % |
+| saved weights | 93 MB | 2.7 MB |
+
+![Recall under darkening: base model and LoRA with three initialisations](figures/lora_init_rank.png)
+
+- The drop is caused by skin colour: darkening the same photo brings recall almost to zero, lower resolution does not.
+- One adapter covers the whole tone range and trains in about 4 minutes on an Apple M4 Pro.
+- Not solved: on dark skin the model still confuses acne with other skin diseases.
+
+## Contents
+
+- [Repository layout](#repository-layout)
+- [1. Data and scale normalisation](#1-data-and-scale-normalisation)
+- [2. Skin profile](#2-skin-profile)
+- [3. Model quality on ACNE04 by skin tone](#3-model-quality-on-acne04-by-skin-tone)
+- [4. All domains](#4-all-domains)
+- [5. Colour or camera](#5-colour-or-camera)
+- [6. Which tone intervals to split into](#6-which-tone-intervals-to-split-into)
+- [7. PASSION](#7-passion)
+- [8. Computing singular components of weight matrices](#8-computing-singular-components-of-weight-matrices)
+- [9. LoRA on a simple example (MNIST)](#9-lora-on-a-simple-example-mnist)
+- [10. LoRA on the acne model](#10-lora-on-the-acne-model)
+- [11. Augmentation, full fine-tuning and training cost](#11-augmentation-full-fine-tuning-and-training-cost)
+- [Summary](#summary)
+- [References](#references)
 
 ## Repository layout
 
@@ -376,6 +414,15 @@ The adapter trains in about 4 minutes. Training the base model from scratch on t
 - The gain comes from the colour augmentation: without darkening during training the adapter raises recall only to 0.56; brightening the photo without training gives 0.63 at most.
 - LoRA gives the quality of full fine-tuning with 2.8 % of trainable parameters: a training step is 17 % faster, the saved weights are 35 times smaller, the model run time does not change.
 - Not solved: on dark skin the model confuses acne with other lesions, lesion annotation on dark skin is needed.
+
+## References
+
+**Methods:** [U-Net](https://arxiv.org/abs/1505.04597) · [LoRA](https://arxiv.org/abs/2106.09685) · [PiSSA](https://arxiv.org/abs/2404.02948) · [SoMA](https://arxiv.org/abs/2412.04077)
+
+**Data:**
+- ACNE04: Wu X. et al. Joint Acne Image Grading and Counting via Label Distribution Learning. ICCV 2019.
+- DermaCon-IN: Madarkar S. S. et al. A Multiconcept-Annotated Dermatological Image Dataset of Indian Skin Disorders for Clinical AI Research. NeurIPS 2025.
+- [PASSION](https://arxiv.org/abs/2411.04584): Gottfrois P., Gröger F. et al. PASSION for Dermatology: Bridging the Diversity Gap with Pigmented Skin Images from Sub-Saharan Africa. 2024.
 
 ## License
 
