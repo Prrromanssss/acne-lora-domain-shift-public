@@ -1,0 +1,19 @@
+# per-photo tables with PASSION rows and the PASSION archive itself
+/private
+/PASSION_MICCAI_2024/
+
+# photos, model weights and predictions
+data/1024/
+data/raw/
+data/norm/*/
+data/mnist/
+data/dermacon_full/
+model/
+photo/
+preds/
+*.pt
+
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
