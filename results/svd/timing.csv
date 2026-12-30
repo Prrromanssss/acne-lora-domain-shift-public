@@ -1,0 +1,9 @@
+layer,which,seconds
+encoder.layer2.0.conv1,top,0.2981760501861572
+encoder.layer2.0.conv1,bottom,0.7318758964538574
+encoder.layer3.0.conv2,top,0.31789588928222656
+encoder.layer3.0.conv2,bottom,1.2839488983154297
+encoder.layer4.1.conv1,top,0.3638482093811035
+encoder.layer4.1.conv1,bottom,2.4314568042755127
+decoder.blocks.0.conv1.0,top,0.3247699737548828
+decoder.blocks.0.conv1.0,bottom,1.3663172721862793

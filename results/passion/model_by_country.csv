@@ -1,0 +1,4 @@
+country,patients,max_prob,area_frac,any_mask
+Guinea + Tanzania,12,0.737311,0.000683674,0.75
+Madagascar,73,0.839092,0.000785828,0.90411
+Malawi,28,0.69917,0.000571251,0.75
